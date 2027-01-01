@@ -5,3 +5,4 @@ __pycache__
 .venv
 cookies.txt
 youtube-cookies.txt
+docs/
