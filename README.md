@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="bot/docs/images/Readme/banner.png" alt="botSpud" width="800">
+  <img src="docs/images/Readme/banner.png" alt="botSpud" width="800">
 </p>
 
 <p align="center">
@@ -25,19 +25,19 @@
 **Interactive Player Card**
 
 <p>
-  <img src="bot/docs/images/Readme/player.png" alt="Interactive music player card" width="520">
+  <img src="docs/images/Readme/player.png" alt="Interactive music player card" width="520">
 </p>
 
 **YouTube URL & Playlist Parsing**
 
 <p>
-  <img src="bot/docs/images/Readme/url-parsing.png" alt="Smart YouTube URL and playlist parsing" width="520">
+  <img src="docs/images/Readme/url-parsing.png" alt="Smart YouTube URL and playlist parsing" width="520">
 </p>
 
 **Session Recap**
 
 <p>
-  <img src="bot/docs/images/Readme/session-recap.png" alt="Music session recap" width="520">
+  <img src="docs/images/Readme/session-recap.png" alt="Music session recap" width="520">
 </p>
 
 ### Media Stack Integration *(Optional)*
@@ -52,7 +52,7 @@
 **Live Seerr Request Tracking**
 
 <p>
-  <img src="bot/docs/images/Readme/seerr-requests.png" alt="Live Seerr request progress embed" width="520">
+  <img src="docs/images/Readme/seerr-requests.png" alt="Live Seerr request progress embed" width="520">
 </p>
 
 ### In-Discord Configuration
@@ -62,7 +62,7 @@
 **Server Configuration Embed (`/config get`)**
 
 <p>
-  <img src="bot/docs/images/Readme/config.png" alt="Server configuration embed from /config get" width="520">
+  <img src="docs/images/Readme/config.png" alt="Server configuration embed from /config get" width="520">
 </p>
 
 ---
