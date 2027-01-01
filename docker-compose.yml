@@ -1,0 +1,10 @@
+services:
+  botspud:
+    build: .
+    container_name: botSpud
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./cookies:/cookies
+      - ./data:/app/data

@@ -1,0 +1,23 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Runtime cookies & local bot state
+cookies.txt
+data/
+
+# Python environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local scratch scripts
+/test.py
