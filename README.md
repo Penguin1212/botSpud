@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Built with <strong>Python 3.12</strong>, <strong>discord.py 2.7.1</strong>, <strong>yt-dlp</strong>, <strong>Deno</strong>, <strong>FFmpeg</strong>, and <strong>Docker</strong> — packaged to run in a single non-root container.
+  Built with <strong>Python</strong>, <strong>using discord.py</strong> and <strong>yt-dlp</strong>
 </p>
 
 ---
@@ -15,10 +15,9 @@
 ## Features
 
 ### Music Playback
-- **YouTube streaming via `yt-dlp` + Deno + FFmpeg** with automatic audio reconnect options and lazy stream URL extraction (queues store webpage URLs/queries instead of expiring direct stream URLs).
-- **Discord DAVE E2EE voice support** via `discord.py[voice]==2.7.1` and pinned `davey==0.1.7`.
-- **Smart YouTube URL parsing** across `youtube.com`, `m.youtube.com`, `music.youtube.com`, `youtu.be`, and `youtube-nocookie.com` — handles videos, shorts, live links, embeds, and playlists (up to 2,500 tracks per fetch) while distinguishing auto-generated `RD` radio mixes from finite curated `RDCLAK` playlists.
-- **Interactive player card** updated every 5 seconds, displaying up to 10 upcoming tracks, track history (last 25 items), and loop controls (`off`, `queue`, `track`), with optional bottom-pinning to keep the active player at the live end of chat.
+- **YouTube streaming via `yt-dlp` + Deno + FFmpeg** with automatic audio reconnect options and lazy stream URL extraction.
+- **Smart YouTube URL parsing** across `youtube.com`, `m.youtube.com`, `music.youtube.com`, `youtu.be`, and `youtube-nocookie.com` — handles videos, shorts, live links, embeds, and playlists while distinguishing auto-generated `RD` radio mixes from finite curated `RDCLAK` playlists.
+- **Interactive player card** Music progress bar (~5 second delay), play/pause, stop, skip or back, displaying up to 10 upcoming tracks and loop/shuffle controls, with optional bottom-pinning to keep the active player as the most recent chat message, so it does not get lost.
 - **Persistent playlists & session recaps** stored locally in SQLite (`/app/data/playlists.db`).
 - **Optional cookie support** (`YTDLP_COOKIES_FILE`) if YouTube rate-limits or blocks your server IP.
 
@@ -67,95 +66,6 @@
 
 ---
 
-## Tech Stack
-
-| Component | Version / Image | Notes |
-| --- | --- | --- |
-| **Runtime (Docker)** | `python:3.12-slim` | Debian-based (glibc required for Deno); runs as non-root `botuser` (UID/GID `1000`). |
-| **Discord Library** | `discord.py[voice]==2.7.1` | Native slash commands (`app_commands`), Cogs, DAVE voice support. |
-| **DAVE Voice Pin** | `davey==0.1.7` | **Must stay below `0.2`** to avoid voice playback mismatch with `discord.py 2.7.1`. |
-| **Audio Extraction** | `yt-dlp[default]==2026.12.12` | `[default]` includes `yt-dlp-ejs` for YouTube JS challenges. |
-| **JS Runtime** | `denoland/deno:bin-2.9.9` | Required on `PATH` for `yt-dlp` YouTube extraction. |
-| **HTTP Client** | `aiohttp>=3.14.4,<4` | Shared `ClientSession` for Seerr, Sonarr, and Radarr API calls. |
-| **Config Loader** | `python-dotenv==1.2.2` | Loads `.env` configuration. |
-| **System Packages** | `ffmpeg`, `libopus0`, `ca-certificates` | Audio decoding/encoding and TLS support. |
-| **Media APIs** *(optional)* | Seerr v3.5+ (`/api/v1`), Sonarr v4 & Radarr v6 (`/api/v3`) | Authenticated via `X-Api-Key`. |
-
----
-
-## Setup
-
-### 1. Create the Discord Application & Bot
-1. Open the [Discord Developer Portal](https://discord.com/developers/applications) → **Applications** → **New Application**.
-2. Go to **Bot**, generate a **Bot Token**, and copy it. *(Leave privileged intents off — standard slash commands and voice playback use default intents.)*
-3. Go to **OAuth2 → URL Generator**:
-   - **Scopes:** `bot`, `applications.commands`
-   - **Bot Permissions:** `Send Messages`, `Embed Links`, `Connect`, `Speak`, `Use Voice Activity`
-4. Open the generated invite URL to add the bot to your Discord server.
-
-### 2. Clone & Prepare Persistent Storage
-```bash
-git clone [https://github.com/](https://github.com/)<your-username>/botSpud.git
-cd botSpud
-cp .env.example .env
-
-# Create data and cookies folders matching the container's non-root botuser (UID/GID 1000)
-mkdir -p data cookies
-sudo chown -R 1000:1000 data cookies
-sudo chmod 700 cookies
-```
-
-### 3. Configure `.env`
-Open `.env` (copied from `.env.example`) and fill in your values (**never commit `.env`**). Only `DISCORD_TOKEN` is required to boot; `MEDIA_ENABLED`, `SEERR_*`, `SONARR_*`, `RADARR_*`, and `YTDLP_COOKIES_FILE` are all optional. If you use YouTube cookies, drop `cookies.txt` into `./cookies/` and set `YTDLP_COOKIES_FILE=/cookies/cookies.txt`.
-
-#### Environment Variable Rules
-- **No spaces around `=`** and **no quotes** needed around tokens, keys, or URLs.
-- **No trailing slash** on service URLs (use `:8989`, not `:8989/`).
-- **Leave unused optional variables blank** after `=` — do not write `none` or `null`.
-- **Same Docker network:** Use container/service names (`http://seerr:5055`, `http://sonarr:8989`, `http://radarr:7878`) and attach the bot to the same external Docker network as your `*arr` stack.
-- **Different host/LAN:** Replace hostnames with the server's LAN IP or internal reverse-proxy URL.
-
-### 4. Configure `docker-compose.yml`
-```yaml
-services:
-  botspud:
-    build: .
-    container_name: botSpud
-    restart: unless-stopped
-    env_file:
-      - .env
-    volumes:
-      # Mounted read-write as a folder so yt-dlp can refresh cookies without inode errors
-      - ./cookies:/cookies
-      - ./data:/app/data
-    # Uncomment and match your *arr external Docker network name if co-hosted:
-    # networks:
-    #   - media-net
-
-# networks:
-#   media-net:
-#     external: true
-```
-
-### 5. Build & Start
-```bash
-docker compose up -d --build
-docker compose logs -f
-```
-Once the logs report `Logged in as ...` and `Synced X slash commands`, the bot is ready to use in Discord.
-
----
-
-## Music-Only Mode
-
-To run `botSpud` strictly as a music bot without Seerr, Sonarr, or Radarr:
-1. Supply only `DISCORD_TOKEN` (and optional `YTDLP_COOKIES_FILE`) in `.env`.
-2. Leave all `SEERR_*`, `SONARR_*`, and `RADARR_*` variables blank.
-3. Keep `networks: - media-net` commented out in `docker-compose.yml`.
-4. Set `MEDIA_ENABLED=false` in `.env` so `/request`, `/upcoming`, and media config options are not registered.
-
----
-
 ## Commands
 
 ### Music & Media Commands
@@ -187,6 +97,70 @@ Media configuration defaults are also stored in `config.json`:
 - `allow_4k_requests` (default `true`)
 
 ---
+ 
+## Setup
+
+### 1. Create the Discord Application & Bot
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) → **Applications** → **New Application**.
+2. Go to **Bot**, generate a **Bot Token**, and copy it. *(Leave privileged intents off — standard slash commands and voice playback use default intents.)*
+3. Go to **OAuth2 → URL Generator**:
+   - **Scopes:** `bot`, `applications.commands`
+   - **Bot Permissions:** `Send Messages`, `Embed Links`, `Connect`, `Speak`, `Use Voice Activity`
+4. Open the generated invite URL to add the bot to your Discord server.
+
+### 2. Clone & Prepare Persistent Storage
+```bash
+git clone [https://github.com/](https://github.com/)<your-username>/botSpud.git
+cd botSpud
+cp .env.example .env
+
+# Create data and cookies folders matching the container's non-root botuser (UID/GID 1000)
+mkdir -p data cookies
+sudo chown -R 1000:1000 data cookies
+sudo chmod 700 cookies
+```
+
+### 3. Configure `.env`
+Open `.env` (copied from `.env.example`) and fill in your values. Only `DISCORD_TOKEN` is required to boot; `MEDIA_ENABLED`, `SEERR_*`, `SONARR_*`, `RADARR_*`, and `YTDLP_COOKIES_FILE` are all optional. If you use YouTube cookies, drop `cookies.txt` into `./cookies/` and set `YTDLP_COOKIES_FILE=/cookies/cookies.txt`.
+
+#### Environment Variable Rules
+- **No spaces around `=`** and **no quotes** needed around tokens, keys, or URLs.
+- **No trailing slash** on service URLs (use `:8989`, not `:8989/`).
+- **Leave unused optional variables blank** after `=` — do not write `none` or `null`.
+- **Same Docker network:** Use container/service names (`http://seerr:5055`, `http://sonarr:8989`, `http://radarr:7878`) and attach the bot to the same external Docker network as your `*arr` stack.
+- **Different host/LAN:** Replace hostnames with the server's LAN IP or internal reverse-proxy URL.
+
+### 4. Configure `docker-compose.yml`
+```yaml
+services:
+  botspud:
+    build: .
+    container_name: botSpud
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # Mounted read-write as a folder so yt-dlp can refresh cookies without inode errors
+      - ./cookies:/cookies
+      - ./data:/app/data
+
+### 5. Build & Start
+```bash
+docker compose up -d --build
+docker compose logs -f
+```
+Once the logs report `Logged in as ...` and `Synced X slash commands`, the bot is ready to use in Discord.
+
+---
+
+## Music-Only Mode
+
+To run `botSpud` strictly as a music bot without Seerr, Sonarr, or Radarr:
+1. Supply only `DISCORD_TOKEN` (and optional `YTDLP_COOKIES_FILE`) in `.env`.
+2. Leave all `SEERR_*`, `SONARR_*`, and `RADARR_*` variables blank.
+4. Set `MEDIA_ENABLED=false` in `.env` so `/request`, `/upcoming`, and media config options are not registered.
+
+---
 
 ## Updating & Maintenance
 
@@ -208,7 +182,6 @@ Media configuration defaults are also stored in `config.json`:
 
 ## Troubleshooting
 
-- **Voice connects, but no audio plays:** Verify `davey==0.1.7` is pinned in `requirements.txt`. Allowing `pip` to pull `davey==0.2.0` breaks voice playback with `discord.py 2.7.1`.
 - **YouTube `403` / bot-check errors:** Export Netscape-format cookies to `./cookies/cookies.txt`, set ownership and permissions (`sudo chown 1000:1000 cookies/cookies.txt && sudo chmod 600 cookies/cookies.txt`), keep the `./cookies:/cookies` mount read-write (no `:ro`, since `yt-dlp` writes refreshed cookies), and set `YTDLP_COOKIES_FILE=/cookies/cookies.txt`. Mounting the folder lets you overwrite `cookies/cookies.txt` later without inode mismatches, `Device or resource busy` errors, or restarting the container.
 - **Why not Alpine Docker images?** Deno requires `glibc`, so the Dockerfile uses Debian (`python:3.12-slim`) rather than Alpine (`musl`).
 - **Slash commands don't appear immediately:** Global command sync can take up to an hour (or press `Ctrl+R` in Discord to refresh your client).
@@ -224,12 +197,12 @@ Media configuration defaults are also stored in `config.json`:
 - `/sessionhistory` command to view past listening sessions.
 - `/playlist update` command to pull new tracks added to the original YouTube playlist URL.
 - `/random` command to pick and suggest a random movie to watch.
-- Improved Seerr request viewer.
-- Status page for Seerr, Sonarr, Radarr, and Jellyfin.
+- Improved Seerr request viewer. *(In the works)*
+- Status chat for Seerr, Sonarr, Radarr, jellyfin, etc...
 - Full multi-server compatibility.
-- Watch party options and tools.
+- Watch party options and tools *(TBD)*.
 - Jellyfin integration *(TBD)*.
-- Local AI LLM chat integration *(long-term)*.
+- Local AI LLM chat integration. *(In the works)*
 - Published Docker image on a container registry (e.g., GHCR) for pull-based deploys.
 
 ---
