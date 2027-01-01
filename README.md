@@ -1,8 +1,14 @@
-# botSpud
+<p align="center">
+  <img src="bot/docs/images/Readme/banner.png" alt="botSpud" width="800">
+</p>
 
-**Self-hosted Discord music bot with optional Seerr, Sonarr, and Radarr integration, live request tracking, and in-Discord configuration.**
+<p align="center">
+  <strong>Self-hosted Discord music bot with optional Seerr, Sonarr, and Radarr integration, live request tracking, and in-Discord configuration.</strong>
+</p>
 
-Built with **Python 3.12**, **discord.py 2.7.1**, **yt-dlp**, **Deno**, **FFmpeg**, and **Docker** — packaged to run in a single non-root container.
+<p align="center">
+  Built with <strong>Python 3.12</strong>, <strong>discord.py 2.7.1</strong>, <strong>yt-dlp</strong>, <strong>Deno</strong>, <strong>FFmpeg</strong>, and <strong>Docker</strong> — packaged to run in a single non-root container.
+</p>
 
 ---
 
@@ -16,6 +22,24 @@ Built with **Python 3.12**, **discord.py 2.7.1**, **yt-dlp**, **Deno**, **FFmpeg
 - **Persistent playlists & session recaps** stored locally in SQLite (`/app/data/playlists.db`).
 - **Optional cookie support** (`YTDLP_COOKIES_FILE`) if YouTube rate-limits or blocks your server IP.
 
+**Interactive Player Card**
+
+<p>
+  <img src="bot/docs/images/Readme/player.png" alt="Interactive music player card" width="520">
+</p>
+
+**YouTube URL & Playlist Parsing**
+
+<p>
+  <img src="bot/docs/images/Readme/url-parsing.png" alt="Smart YouTube URL and playlist parsing" width="520">
+</p>
+
+**Session Recap**
+
+<p>
+  <img src="bot/docs/images/Readme/session-recap.png" alt="Music session recap" width="520">
+</p>
+
 ### Media Stack Integration *(Optional)*
 > **No `*arr` stack required.** Only `DISCORD_TOKEN` is needed to start. Seerr, Sonarr, and Radarr can be left unconfigured — or disabled entirely — to run `botSpud` strictly as a music bot.
 
@@ -25,9 +49,21 @@ Built with **Python 3.12**, **discord.py 2.7.1**, **yt-dlp**, **Deno**, **FFmpeg
 - **In-place progress embeds** — displays a step flow (`Requested → Approved → Downloading → Available`), an 18-block progress bar, title/synopsis, box art thumbnail, quality (`Standard` / `4K`), TV seasons, ETA, and importing/paused/warning states (tracks up to 25 concurrent active requests and only edits when values change).
 - **Direct queue sync** — queries Radarr/Sonarr `/api/v3/queue` (`pageSize=100`) to avoid Seerr's 10-item queue sync cap, falling back to Seerr's `downloadStatus` / `downloadStatus4k` (using `status4k` / `downloadStatus4k` for 4K requests).
 
+**Live Seerr Request Tracking**
+
+<p>
+  <img src="bot/docs/images/Readme/seerr-requests.png" alt="Live Seerr request progress embed" width="520">
+</p>
+
 ### In-Discord Configuration
 - Edit runtime settings straight from Discord with `/config` — persisted in `/app/data/config.json` across container rebuilds.
 - Control idle disconnect timeout, empty-channel auto-leave, queue limits, default volume, private vs. public command replies, inline vs. bottom-pinned player card, and media notification defaults.
+
+**Server Configuration Embed (`/config get`)**
+
+<p>
+  <img src="bot/docs/images/Readme/config.png" alt="Server configuration embed from /config get" width="520">
+</p>
 
 ---
 
