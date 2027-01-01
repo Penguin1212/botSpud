@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-FROM denoland/deno:bin-2.9.9 AS deno_bin
+FROM denoland/deno:bin-2.9.10 AS deno_bin
 
 FROM python:3.12-slim AS runtime
 
