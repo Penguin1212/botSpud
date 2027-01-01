@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Built with <strong>Python</strong>, <strong>using discord.py</strong> and <strong>yt-dlp</strong>
+  Built with <strong>Python</strong>, <strong>using discord.py</strong> and <strong>yt-dlp</strong>. AI assisted with development and this project has not undergone a formal third-party security audit.
 </p>
 
 ---
@@ -215,6 +215,7 @@ Please see
 [Contributing](CONTRIBUTING.md).
 [Security](SECURITY.md).
 [Changelog](CHANGELOG.md).
+[AI Disclosure](AI_DISCLOSURE.md).
 
 ---
 ## License
