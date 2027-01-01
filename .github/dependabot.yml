@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # Python dependencies in requirements.txt (discord.py, yt-dlp, aiohttp, etc.)
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # discord.py 2.7.1 breaks with davey >= 0.2.0 — remove once discord.py adds 0.2.x support
+      - dependency-name: "davey"
+        versions: [">= 0.2.0"]
+
+  # Base images in Dockerfile (python:3.12-slim and denoland/deno:bin-2.9.9)
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # Stay on Python 3.12 patch updates until you intentionally upgrade
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  # GitHub Actions used in .github/workflows/ (for Step 4)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
