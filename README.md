@@ -143,6 +143,7 @@ services:
       # Mounted read-write as a folder so yt-dlp can refresh cookies without inode errors
       - ./cookies:/cookies
       - ./data:/app/data
+```
 
 ### 5. Build & Start
 ```bash
