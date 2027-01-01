@@ -210,4 +210,4 @@ To run `botSpud` strictly as a music bot without Seerr, Sonarr, or Radarr:
 
 ## License
 
-Add your chosen `LICENSE` file (e.g., MIT) and link it here before publishing.
+This project is licensed under the [MIT License](LICENSE).
