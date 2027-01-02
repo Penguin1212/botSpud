@@ -124,20 +124,18 @@ Media configuration defaults are also stored in `config.json`:
    - **Bot Permissions:** `Send Messages`, `Embed Links`, `Connect`, `Speak`, `Use Voice Activity`
 4. Open the generated invite URL to add the bot to your Discord server.
 
-### 2. Clone & Prepare Persistent Storage
+### 2. Create Directory and .env
 ```bash
-git clone [https://github.com/](https://github.com/)<your-username>/botSpud.git
+mkdir botSpud
 cd botSpud
-cp .env.example .env
-
-# Create data and cookies folders matching the container's non-root botuser (UID/GID 1000)
-mkdir -p data cookies
-sudo chown -R 1000:1000 data cookies
-sudo chmod 700 cookies
+# Copy for .env.example
+nano .env
 ```
 
 ### 3. Configure `.env`
 Open `.env` (copied from `.env.example`) and fill in your values. Only `DISCORD_TOKEN` is required to boot; `MEDIA_ENABLED`, `SEERR_*`, `SONARR_*`, `RADARR_*`, and `YTDLP_COOKIES_FILE` are all optional. If you use YouTube cookies, drop `cookies.txt` into `./cookies/` and set `YTDLP_COOKIES_FILE=/cookies/cookies.txt`.
+
+By default AI features are turned off. Set `AI_ENABLED` to true and enter `AI_BASE_URL` to enable the local AI hook. Everything else already has set defaults that should work.
 
 #### Environment Variable Rules
 - **No spaces around `=`** and **no quotes** needed around tokens, keys, or URLs.
@@ -146,24 +144,33 @@ Open `.env` (copied from `.env.example`) and fill in your values. Only `DISCORD_
 - **Same Docker network:** Use container/service names (`http://seerr:5055`, `http://sonarr:8989`, `http://radarr:7878`) and attach the bot to the same external Docker network as your `*arr` stack.
 - **Different host/LAN:** Replace hostnames with the server's LAN IP or internal reverse-proxy URL.
 
-### 4. Configure `docker-compose.yml`
+### 4. Create data & cookies Directory
+```bash
+# Create data and cookies folders matching the container's non-root botuser (UID/GID 1000)
+mkdir -p data cookies
+sudo chown -R 1000:1000 data cookies
+sudo chmod 700 cookies
+```
+
+### 5. docker-compose.yml
+Place docker-compose.yml in the root of botSpud
+
 ```yaml
 services:
   botspud:
-    build: .
+    image: ghcr.io/penguin1212/botspud:latest
     container_name: botSpud
     restart: unless-stopped
     env_file:
       - .env
     volumes:
-      # Mounted read-write as a folder so yt-dlp can refresh cookies without inode errors
       - ./cookies:/cookies
       - ./data:/app/data
 ```
 
 ### 5. Build & Start
 ```bash
-docker compose up -d --build
+docker compose up -d
 docker compose logs -f
 ```
 Once the logs report `Logged in as ...` and `Synced X slash commands`, the bot is ready to use in Discord.
@@ -181,18 +188,10 @@ To run `botSpud` strictly as a music bot without Seerr, Sonarr, or Radarr:
 
 ## Updating & Maintenance
 
-- **After changing `.env`:** Recreate the container so updated environment variables are loaded (`docker compose restart` keeps old `.env` values):
+- **Updating Files `.env` & `docker-compose.yml`:** update `.env` or replace with new one. Update version number in `docker-compose.yml` if latest tag not set.
   ```bash
-  docker compose up -d
-  ```
-- **After pulling code updates:** Rebuild the image:
-  ```bash
-  git pull
-  docker compose up -d --build
-  ```
-- **Syntax check before rebuilding** (if Python is available locally):
-  ```bash
-  python3 -m py_compile bot/config_store.py bot/main.py bot/cogs/config.py
+  docker compose down
+  docker compose pull && docker compose up -d
   ```
 
 ---
