@@ -64,6 +64,21 @@
   <img src="docs/images/Readme/config.png" alt="Server configuration embed from /config get" width="520">
 </p>
 
+### Local AI Integration *(Optional)*
+> **Disabled by default — zero cloud AI.** `AI_ENABLED` defaults to `false`, and the bot tries to enforces a local-network-only guard so no prompts or server data can be sent to external cloud AI APIs.
+
+- **Compatible local endpoints** — connects to `/v1/models` and `/v1/chat/completions` using the bot's shared `aiohttp` session (no extra Python dependencies). Works with most AI hosting services.
+- **LAN-only validation** — A check is made before connecting to an AI services if this is a local AI model or external cloud hosted. This is an attempt to prevent any cloud hosted AI bots from being used.
+- **`@mention` chat with default intents** — mention the bot in any text channel to ask a question without enabling the privileged Message Content Intent. Handles stripping the `@bot` tag and `<think>...</think>` blocks from reasoning models, disables outgoing pings (`AllowedMentions.none()`), enforces a 5-second per-user cooldown and single-request inference lock, shows a typing indicator, and splits replies past 1,950 characters.
+- **Non-blocking startup check & auto-reconnect** — tests `/v1/models` after startup without blocking bot launch, logs the verified endpoint, active/auto-selected model, and latency (or clear warning/error details), and attempts a throttled auto-reconnect (15-second cooldown) if the LLM host comes online later.
+- **Live diagnostics & `/config get` visibility** — admin-only `/ai status` runs a live connection test, and `/config get` displays a **Local AI** section showing connection status, active or configured model, endpoint, and last error (or `Disabled` when turned off).
+
+#### Local AI Environment Variables
+New Local AI specific environment variables are availabe in the .env.example
+
+#### Model & Host Tips
+- **Fast non-reasoning models work best for Discord chat.** Models such as `gemma3:12b` start replying immediately without spending your token budget on hidden thinking output. Keep `AI_MAX_TOKENS` around `256`–`512` for snappy replies.
+
 ---
 
 ## Commands
@@ -78,6 +93,7 @@
 | `/playlist` | Manage persistent playlists stored in SQLite. |
 | `/request` | Search and request movies/shows through Seerr (with confirmation UI). *(Requires Seerr)* |
 | `/upcoming` | View upcoming releases from Sonarr and Radarr. *(Requires Sonarr/Radarr)* |
+| `/ai status` | Displays local AI status, in refrence to the bot |
 
 ### Configuration Commands (`/config` — Administrator Only)
 | Subcommand | JSON Key | Default | Description |
@@ -203,8 +219,11 @@ To run `botSpud` strictly as a music bot without Seerr, Sonarr, or Radarr:
 - Full multi-server compatibility.
 - Watch party options and tools *(TBD)*.
 - Jellyfin integration *(TBD)*.
-- Local AI LLM chat integration. *(In the works)*
-- Published Docker image on a container registry (e.g., GHCR) for pull-based deploys.
+- ~~Local AI LLM chat integration.~~ *(Done - Added in v1.1.0)*
+- ~~Published Docker image on a container registry (e.g., GHCR) for pull-based deploys.~~ *(Done - through Github)*
+- Local AI - add suggestions for music
+- Local AI - add make radio command
+- Local AI - recommend movies based on movie title or library
 
 ---
 
