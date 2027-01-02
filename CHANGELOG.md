@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `bot/main.py`: added `AI_EXTENSIONS`, conditionally loaded `bot.cogs.ai` inside `setup_hook()` when `AI_ENABLED` is enabled, and updated startup disabled-mode logs to track `MEDIA_ENABLED` and `AI_ENABLED` independently
 - `bot/cogs/config.py`: added a **Local AI** section to `/config get` showing live connection status, active or configured model, endpoint, and last error when disconnected (or `Disabled` when `AI_ENABLED=false`), and updated the embed footer to display `• Media disabled` instead of `• Music-only mode` when AI is enabled while media is off
+- docker-compose.yml udpated to use bot spud package. Allowing people to pull the image and update quicker
+- changed the readme sections for deplying and updating
 
 ## [1.0.0] - 2027-01-01
 
