@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2027-01-01
+
 ### Added
 - Optional local LLM integration (`bot/cogs/ai.py`, `AICog`) gated behind `AI_ENABLED` (defaults to `false`) using OpenAI-compatible `/v1/models` and `/v1/chat/completions` endpoints, reusing the shared `aiohttp` session with no new Python dependencies
 - `is_ai_enabled()` environment toggle helper in `bot/config_store.py` matching the `is_media_enabled()` pattern
