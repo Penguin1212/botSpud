@@ -57,3 +57,6 @@ def is_media_enabled() -> bool:
     raw = os.getenv("MEDIA_ENABLED", "true").strip().lower()
     log.info(f"MEDIA_ENABLED='{raw}' - setting can be changed in .env file")
     return raw not in _FALSY_VALUES
+
+def is_ai_enabled() -> bool:
+    return os.getenv("AI_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")

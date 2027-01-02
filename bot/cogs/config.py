@@ -2,7 +2,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from bot.config_store import load_config, set_setting, is_media_enabled
+from bot.config_store import load_config, set_setting, is_media_enabled, is_ai_enabled
 
 MEDIA_CONFIG_COMMANDS = (
     "request-channel",
@@ -26,6 +26,7 @@ class ConfigCog(commands.GroupCog, group_name="config"):
     async def view_config(self, interaction: discord.Interaction) -> None:
         cfg = load_config()
         media_enabled = is_media_enabled()
+        ai_enabled = is_ai_enabled()
         sections: list[str] = []
 
         if media_enabled:
@@ -64,6 +65,37 @@ class ConfigCog(commands.GroupCog, group_name="config"):
             f"> **Keep Player at Bottom:** `{keep_bottom}`"
         )
 
+        if ai_enabled:
+            ai_cog = self.bot.get_cog("AICog")
+            if ai_cog is not None:
+                status_text = "`Connected`" if ai_cog.connected else "`Disconnected`"
+                if ai_cog.active_model:
+                    model_text = f"`{ai_cog.active_model}`"
+                elif ai_cog.configured_model:
+                    model_text = f"`{ai_cog.configured_model}` *(unverified)*"
+                else:
+                    model_text = "`Not set`"
+                endpoint_text = f"`{ai_cog.base_url}`" if ai_cog.base_url else "`Not set`"
+                ai_lines = [
+                    "### 🤖 Local AI",
+                    f"> **Status:** {status_text}",
+                    f"> **Model:** {model_text}",
+                    f"> **Endpoint:** {endpoint_text}",
+                ]
+                if not ai_cog.connected and ai_cog.last_error:
+                    ai_lines.append(f"> **Issue:** `{ai_cog.last_error[:120]}`")
+                sections.append("\n".join(ai_lines))
+            else:
+                sections.append(
+                    "### 🤖 Local AI\n"
+                    "> **Status:** `Enabled (cog not loaded)`"
+                )
+        else:
+            sections.append(
+                "### 🤖 Local AI\n"
+                "> **Status:** `Disabled`"
+            )
+
         embed = discord.Embed(
             title="⚙️ Server Configuration",
             description="\n\n".join(sections),
@@ -74,7 +106,12 @@ class ConfigCog(commands.GroupCog, group_name="config"):
             embed.set_thumbnail(url=self.bot.user.display_avatar.url)
 
         guild_name = interaction.guild.name if interaction.guild else "Server"
-        mode_note = "" if media_enabled else " • Music-only mode"
+        if not media_enabled and not ai_enabled:
+            mode_note = " • Music-only mode"
+        elif not media_enabled:
+            mode_note = " • Media disabled"
+        else:
+            mode_note = ""
         embed.set_footer(text=f"{guild_name} • Use /config <setting> to update{mode_note}")
 
         await interaction.response.send_message(embed=embed, ephemeral=True)
