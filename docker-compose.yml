@@ -1,6 +1,6 @@
 services:
   botspud:
-    build: .
+    image: ghcr.io/penguin1212/botspud:latest
     container_name: botSpud
     restart: unless-stopped
     env_file:

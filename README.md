@@ -64,6 +64,21 @@
   <img src="docs/images/Readme/config.png" alt="Server configuration embed from /config get" width="520">
 </p>
 
+### Local AI Integration *(Optional)*
+> **Disabled by default — zero cloud AI.** `AI_ENABLED` defaults to `false`, and the bot tries to enforces a local-network-only guard so no prompts or server data can be sent to external cloud AI APIs.
+
+- **Compatible local endpoints** — connects to `/v1/models` and `/v1/chat/completions` using the bot's shared `aiohttp` session (no extra Python dependencies). Works with most AI hosting services.
+- **LAN-only validation** — A check is made before connecting to an AI services if this is a local AI model or external cloud hosted. This is an attempt to prevent any cloud hosted AI bots from being used.
+- **`@mention` chat with default intents** — mention the bot in any text channel to ask a question without enabling the privileged Message Content Intent. Handles stripping the `@bot` tag and `<think>...</think>` blocks from reasoning models, disables outgoing pings (`AllowedMentions.none()`), enforces a 5-second per-user cooldown and single-request inference lock, shows a typing indicator, and splits replies past 1,950 characters.
+- **Non-blocking startup check & auto-reconnect** — tests `/v1/models` after startup without blocking bot launch, logs the verified endpoint, active/auto-selected model, and latency (or clear warning/error details), and attempts a throttled auto-reconnect (15-second cooldown) if the LLM host comes online later.
+- **Live diagnostics & `/config get` visibility** — admin-only `/ai status` runs a live connection test, and `/config get` displays a **Local AI** section showing connection status, active or configured model, endpoint, and last error (or `Disabled` when turned off).
+
+#### Local AI Environment Variables
+New Local AI specific environment variables are availabe in the .env.example
+
+#### Model & Host Tips
+- **Fast non-reasoning models work best for Discord chat.** Models such as `gemma3:12b` start replying immediately without spending your token budget on hidden thinking output. Keep `AI_MAX_TOKENS` around `256`–`512` for snappy replies.
+
 ---
 
 ## Commands
@@ -78,6 +93,7 @@
 | `/playlist` | Manage persistent playlists stored in SQLite. |
 | `/request` | Search and request movies/shows through Seerr (with confirmation UI). *(Requires Seerr)* |
 | `/upcoming` | View upcoming releases from Sonarr and Radarr. *(Requires Sonarr/Radarr)* |
+| `/ai status` | Displays local AI status, in refrence to the bot |
 
 ### Configuration Commands (`/config` — Administrator Only)
 | Subcommand | JSON Key | Default | Description |
@@ -108,20 +124,18 @@ Media configuration defaults are also stored in `config.json`:
    - **Bot Permissions:** `Send Messages`, `Embed Links`, `Connect`, `Speak`, `Use Voice Activity`
 4. Open the generated invite URL to add the bot to your Discord server.
 
-### 2. Clone & Prepare Persistent Storage
+### 2. Create Directory and .env
 ```bash
-git clone [https://github.com/](https://github.com/)<your-username>/botSpud.git
+mkdir botSpud
 cd botSpud
-cp .env.example .env
-
-# Create data and cookies folders matching the container's non-root botuser (UID/GID 1000)
-mkdir -p data cookies
-sudo chown -R 1000:1000 data cookies
-sudo chmod 700 cookies
+# Copy for .env.example
+nano .env
 ```
 
 ### 3. Configure `.env`
 Open `.env` (copied from `.env.example`) and fill in your values. Only `DISCORD_TOKEN` is required to boot; `MEDIA_ENABLED`, `SEERR_*`, `SONARR_*`, `RADARR_*`, and `YTDLP_COOKIES_FILE` are all optional. If you use YouTube cookies, drop `cookies.txt` into `./cookies/` and set `YTDLP_COOKIES_FILE=/cookies/cookies.txt`.
+
+By default AI features are turned off. Set `AI_ENABLED` to true and enter `AI_BASE_URL` to enable the local AI hook. Everything else already has set defaults that should work.
 
 #### Environment Variable Rules
 - **No spaces around `=`** and **no quotes** needed around tokens, keys, or URLs.
@@ -130,24 +144,33 @@ Open `.env` (copied from `.env.example`) and fill in your values. Only `DISCORD_
 - **Same Docker network:** Use container/service names (`http://seerr:5055`, `http://sonarr:8989`, `http://radarr:7878`) and attach the bot to the same external Docker network as your `*arr` stack.
 - **Different host/LAN:** Replace hostnames with the server's LAN IP or internal reverse-proxy URL.
 
-### 4. Configure `docker-compose.yml`
+### 4. Create data & cookies Directory
+```bash
+# Create data and cookies folders matching the container's non-root botuser (UID/GID 1000)
+mkdir -p data cookies
+sudo chown -R 1000:1000 data cookies
+sudo chmod 700 cookies
+```
+
+### 5. docker-compose.yml
+Place docker-compose.yml in the root of botSpud
+
 ```yaml
 services:
   botspud:
-    build: .
+    image: ghcr.io/penguin1212/botspud:latest
     container_name: botSpud
     restart: unless-stopped
     env_file:
       - .env
     volumes:
-      # Mounted read-write as a folder so yt-dlp can refresh cookies without inode errors
       - ./cookies:/cookies
       - ./data:/app/data
 ```
 
 ### 5. Build & Start
 ```bash
-docker compose up -d --build
+docker compose up -d
 docker compose logs -f
 ```
 Once the logs report `Logged in as ...` and `Synced X slash commands`, the bot is ready to use in Discord.
@@ -165,18 +188,10 @@ To run `botSpud` strictly as a music bot without Seerr, Sonarr, or Radarr:
 
 ## Updating & Maintenance
 
-- **After changing `.env`:** Recreate the container so updated environment variables are loaded (`docker compose restart` keeps old `.env` values):
+- **Updating Files `.env` & `docker-compose.yml`:** update `.env` or replace with new one. Update version number in `docker-compose.yml` if latest tag not set.
   ```bash
-  docker compose up -d
-  ```
-- **After pulling code updates:** Rebuild the image:
-  ```bash
-  git pull
-  docker compose up -d --build
-  ```
-- **Syntax check before rebuilding** (if Python is available locally):
-  ```bash
-  python3 -m py_compile bot/config_store.py bot/main.py bot/cogs/config.py
+  docker compose down
+  docker compose pull && docker compose up -d
   ```
 
 ---
@@ -203,8 +218,11 @@ To run `botSpud` strictly as a music bot without Seerr, Sonarr, or Radarr:
 - Full multi-server compatibility.
 - Watch party options and tools *(TBD)*.
 - Jellyfin integration *(TBD)*.
-- Local AI LLM chat integration. *(In the works)*
-- Published Docker image on a container registry (e.g., GHCR) for pull-based deploys.
+- ~~Local AI LLM chat integration.~~ *(Done - Added in v1.1.0)*
+- ~~Published Docker image on a container registry (e.g., GHCR) for pull-based deploys.~~ *(Done - through Github)*
+- Local AI - add suggestions for music
+- Local AI - add make radio command
+- Local AI - recommend movies based on movie title or library
 
 ---
 

@@ -1,4 +1,5 @@
 # Secrets & environment
+docker-compose.build.yml
 .env
 .env.*
 !.env.example
@@ -6,6 +7,7 @@
 # Runtime cookies & local bot state
 cookies.txt
 data/
+cookies/
 
 # Python environments & bytecode
 .venv/

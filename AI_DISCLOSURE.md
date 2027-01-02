@@ -19,7 +19,7 @@ I rely primarily on runtime testing and community feedback, this project has not
 
 AI tools were used **only during development**. The running `botSpud` container does **not** connect to Gemini or any other cloud AI API, and no Discord messages, voice audio, playlists, or server data are sent to an AI service.
 
-A future optional local LLM integration is listed on the roadmap, but is not currently implemented. Once implemeted, it will be fully optional and only interface with localy hosted LLMs, with no way to enter the API for cloud AI.
+Optional local LLM integration is a feature, it is fully optional and will only interface with localy hosted LLMs, with no way to enter the API for cloud AI.
 
 ## Security & Contributions
 
